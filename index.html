@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edgeveil for AnomaPay</title>
+<meta name="description" content="See exposure. Pay privately. Prove selectively.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src data:; connect-src https://bsc-dataseed.bnbchain.org; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#"><span>◐</span> Edgeveil</a>
+  <nav>
+    <a href="#demo">Demo</a><a href="#exposure">Exposure</a><a href="#pay">Pay</a>
+    <a href="#prove">Prove</a><a href="#verify">Verify</a>
+    <a class="pill" href="https://anomapay.app/" target="_blank" rel="noreferrer">Open AnomaPay</a>
+  </nav>
+</header>
+<main>
+<section class="hero">
+  <div>
+    <p class="eyebrow">BNB Privacy Hackathon · AnomaPay track</p>
+    <h1>AnomaPay hides the middle.<br><em>Edgeveil shows the edges.</em></h1>
+    <p class="lead">See what a public wallet reveals before shielding, check a recipient Pay Address against the real SDK format, then prove one private invoice selectively. Persistent issuer identity, client countersignature, and a public payment edge anchor included. Salts never leave the issuer.</p>
+    <div class="actions">
+      <button id="runDemoTop" class="primary">Run the guided demo</button>
+      <a class="ghost" href="#trust">Read the trust model</a>
+    </div>
+    <div class="stats">
+      <div><b>1</b><span>invoice</span></div>
+      <div><b>5</b><span>observer views</span></div>
+      <div><b>0</b><span>accounts or uploads</span></div>
+    </div>
+  </div>
+  <div class="orbit" aria-hidden="true">
+    <div class="core">private<br>payment</div>
+    <i class="o1">public deposit</i><i class="o2">shielded pool</i>
+    <i class="o3">public exit</i><i class="o4">one receipt</i>
+  </div>
+</section>
+
+<section id="demo" class="panel">
+  <div class="step">Guided demo · about 60 seconds</div>
+  <h2>Watch every gate fire</h2>
+  <p>One click runs the whole story with throwaway demo keys: a bad Pay Address is rejected, a bad amount is rejected, a valid invoice is attested with the client label hidden, tampering fails, the client countersigns, and the verifier pins the issuer fingerprint. Nothing is uploaded.</p>
+  <div class="row"><button id="runDemo" class="primary">Run guided demo</button><span id="demoStatus" class="status">Not run yet.</span></div>
+  <ol id="demoLog" class="demolog"></ol>
+</section>
+
+<section id="exposure" class="panel">
+  <div class="step">01 · See exposure</div>
+  <h2>What does this BNB Smart Chain address reveal?</h2>
+  <p>Live read only lookup through a public BSC RPC. Nothing is stored by Edgeveil. The RPC provider can see the query, so use a demo address if that matters.</p>
+  <div class="row">
+    <input id="wallet" spellcheck="false" placeholder="0x... public BSC address" value="0x0000000000000000000000000000000000000000">
+    <button id="scan" class="primary">Scan exposure</button>
+  </div>
+  <p id="scanStatus" class="status">Ready. The zero address is a safe demo.</p>
+  <div id="findings" class="grid"></div>
+</section>
+
+<section id="identity" class="panel">
+  <div class="step">Your issuer identity</div>
+  <h2>One persistent identity, not a new key per receipt</h2>
+  <p>Your issuer key is generated once and kept in this browser in IndexedDB and never exported by the app. Every receipt carries the same fingerprint, so a client can pin it out of band and tell your receipts from a stranger's. Clearing browser data destroys the identity. There is no recovery and no server copy.</p>
+  <div class="row">
+    <span class="status">Issuer fingerprint</span><code id="issuerFingerprint">loading</code>
+    <button id="exportIdentity" class="ghost">Download public identity card</button>
+    <button id="resetIdentity" class="ghost">Reset identity</button>
+  </div>
+  <p id="identityStatus" class="status"></p>
+</section>
+
+<section id="pay" class="panel">
+  <div class="step">02 · Pay privately</div>
+  <h2>Build one freelancer invoice</h2>
+  <p>Attestation is locked until the recipient Pay Address passes the real SDK format check (135 bytes, Base58, CRC32, compressed key prefixes) and the amount is a sane positive decimal. The old version signed anything. This one refuses.</p>
+  <div class="form">
+    <label>Amount<input id="amount" inputmode="decimal" value="250"></label>
+    <label>Token<select id="token"><option>USDT</option><option>USDC</option><option>BNB</option><option>WBTC</option></select></label>
+    <label>Purpose<input id="purpose" value="Brand design invoice 1042" maxlength="140"></label>
+    <label>Client label<input id="client" value="Client A" maxlength="80"></label>
+    <label class="wide">Recipient AnomaPay Pay Address<textarea id="payAddress" rows="3" spellcheck="false" placeholder="Paste a real Pay Address from anomapay.app. About 184 Base58 characters."></textarea></label>
+    <label class="wide">Payment edge anchor, optional BSC transaction hash<input id="anchor" spellcheck="false" placeholder="0x... the public deposit or withdrawal transaction, if you have one"></label>
+  </div>
+  <div class="row">
+    <button id="demoAddress" class="ghost">Use a format demo address</button>
+    <span id="addressStatus" class="status">No Pay Address yet. Attestation is locked.</span>
+  </div>
+  <div id="payParts" class="grid"></div>
+  <div class="boundary">
+    <article><h3>Public entry</h3><p>Deposit address, token, amount and timing may be visible.</p><b>Visible</b></article>
+    <article class="private"><h3>Shielded middle</h3><p>Sender, receiver and amount are hidden from public observers inside AnomaPay.</p><b>Shielded</b></article>
+    <article><h3>Public exit</h3><p>Withdrawal address, amount and timing become visible again.</p><b>Visible</b></article>
+  </div>
+  <div class="observers" id="observers"></div>
+</section>
+
+<section id="prove" class="panel">
+  <div class="step">03 · Prove selectively</div>
+  <h2>Share one payment, not your history</h2>
+  <p>Choose exactly what a client or accountant may learn. Hidden fields become salted commitments and the salts stay in a private opening file only you hold, so a hidden round amount or token cannot be brute forced from the receipt. Reveal one field later by sharing only its opening.</p>
+  <div class="toggles" id="toggles"></div>
+  <div class="preview"><h3>Disclosure preview</h3><div id="preview"></div></div>
+  <div class="row">
+    <button id="issue" class="primary" disabled>Create signed attestation</button>
+    <button id="download" class="ghost" disabled>Download receipt JSON</button>
+    <button id="downloadOpening" class="ghost" disabled>Download private opening file</button>
+    <button id="tamper" class="ghost" disabled>Tamper test</button>
+  </div>
+  <label class="wide">Share link<textarea id="share" rows="4" readonly placeholder="Your verifier link will appear here"></textarea></label>
+  <p id="receiptStatus" class="status">No attestation yet.</p>
+</section>
+
+<section id="countersign" class="panel">
+  <div class="step">04 · Client countersignature</div>
+  <h2>The other side signs too</h2>
+  <p>A receipt only the issuer signed proves the issuer said it. When the client countersigns the exact receipt hash with their own persistent identity, both sides are bound to the same invoice. Send the receipt JSON to your client, they paste it here, check the disclosed fields, and sign.</p>
+  <div class="row"><span class="status">Client fingerprint</span><code id="clientFingerprint">loading</code></div>
+  <label class="wide">Receipt to countersign<textarea id="counterInput" rows="4" spellcheck="false" placeholder="Paste receipt JSON or share link"></textarea></label>
+  <label class="wide">Statement<input id="counterStatement" value="I confirm this invoice and its disclosed fields." maxlength="280"></label>
+  <div class="row">
+    <button id="countersignBtn" class="primary">Countersign as client</button>
+    <button id="downloadCounter" class="ghost" disabled>Download countersigned receipt</button>
+  </div>
+  <p id="counterStatus" class="status"></p>
+</section>
+
+<section id="verify" class="panel">
+  <div class="step">05 · Verify</div>
+  <h2>Check a receipt from anyone</h2>
+  <p>Paste a receipt or share link, or upload the JSON file. Pin the issuer fingerprint you received out of band to tell a real freelancer receipt from a stranger signing their own. Receipt content is rendered as text only, never as HTML.</p>
+  <label class="wide">Receipt<textarea id="verifyInput" rows="4" spellcheck="false" placeholder="Paste receipt JSON or Edgeveil share link"></textarea></label>
+  <div class="form">
+    <label>Pinned issuer fingerprint, optional<input id="pinFingerprint" spellcheck="false" placeholder="XXXX XXXX XXXX ..."></label>
+    <label>Or upload receipt JSON<input id="verifyFile" type="file" accept=".json,application/json"></label>
+  </div>
+  <label class="wide">Opening for one hidden field, optional<textarea id="openingInput" rows="3" spellcheck="false" placeholder='{"field":"client","value":"Client A","salt":"..."}'></textarea></label>
+  <div class="row">
+    <button id="verifyBtn" class="primary">Verify receipt</button>
+    <button id="checkAnchor" class="ghost" disabled>Check anchor live on BSC</button>
+  </div>
+  <div id="verifyBox"></div>
+</section>
+
+<section id="trust" class="panel trust">
+  <div class="step">Honest trust model</div>
+  <h2>Who sees what, and what this does not prove</h2>
+  <div class="grid">
+    <article><h3>Public observer</h3><p>Sees shielding and unshielding edges. Does not see sender, receiver or amount inside the shielded transfer.</p></article>
+    <article><h3>Counterparty</h3><p>Knows the invoice they agreed to pay and the fields you disclose. Their countersignature binds them to the same receipt.</p></article>
+    <article><h3>AnomaPay services</h3><p>Current proving and transaction services receive witness data to generate proofs and relay transactions. They cannot steal funds, but metadata trust still exists.</p></article>
+    <article><h3>Verifier</h3><p>Checks issuer signature, pinned fingerprint, hidden commitments and countersignature. The BSC anchor proves a public edge transaction exists. Neither proves shielded settlement alone.</p></article>
+    <article><h3>What is blocked</h3><p>A live shield, transfer or burn inside Edgeveil needs AnomaPay backend, indexer and Envio credentials from Heliax, plus real funds for the first mint. That access is not in hand, so Edgeveil does not fake it. The Pay Address check, observer model and receipt layer work today with zero funds.</p></article>
+    <article><h3>Docs versus SDK</h3><p>Anoma docs describe Pay Addresses as Base64URL. The SDK source encodes Base58. Edgeveil follows the source and shows its work in the repo.</p></article>
+  </div>
+  <p class="fine">Edgeveil is an independent hackathon prototype. It never asks for a seed phrase, private key, password or funds.</p>
+</section>
+</main>
+<footer>Built for the AnomaPay track · See exposure. Pay privately. Prove selectively.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.env
+.env.*
+*.env
+credentials*
+*secret*
+*.pem
+*.key
+id_rsa*
+node_modules/
+video/slides/
+.DS_Store
